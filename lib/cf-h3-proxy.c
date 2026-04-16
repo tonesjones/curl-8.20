@@ -1273,7 +1273,7 @@ static int cb_ngtcp2_proxy_handshake_completed(ngtcp2_conn *tconn,
   if(!ctx->h3conn) {
     CURLcode result = cf_ngtcp2_h3conn_init(cf, data);
     if(result) {
-      CURL_TRC_CF(data, cf, "HTTP/3 initialization failed: %d", result);
+      CURL_TRC_CF(data, cf, "HTTP/3 initialization failed: %d", (int)result);
       return NGTCP2_ERR_CALLBACK_FAILURE;
     }
   }
@@ -1938,7 +1938,8 @@ static CURLcode cf_ngtcp2_proxy_shutdown(struct Curl_cfilter *cf,
         goto out;
       }
       else if(result) {
-        CURL_TRC_CF(data, cf, "shutdown, error %d flushing sendbuf", result);
+        CURL_TRC_CF(data, cf, "shutdown, error %d flushing sendbuf",
+                    (int)result);
         *done = TRUE;
         goto out;
       }
@@ -1966,7 +1967,7 @@ static CURLcode cf_ngtcp2_proxy_shutdown(struct Curl_cfilter *cf,
                                (size_t)nwritten, &n);
       if(result) {
         CURL_TRC_CF(data, cf, "error %d adding shutdown packets to sendbuf, "
-                    "aborting shutdown", result);
+                    "aborting shutdown", (int)result);
         goto out;
       }
 
@@ -1985,7 +1986,8 @@ static CURLcode cf_ngtcp2_proxy_shutdown(struct Curl_cfilter *cf,
       goto out;
     }
     else if(result) {
-      CURL_TRC_CF(data, cf, "shutdown, error %d flushing sendbuf", result);
+      CURL_TRC_CF(data, cf, "shutdown, error %d flushing sendbuf",
+                  (int)result);
       *done = TRUE;
       goto out;
     }
@@ -2055,7 +2057,7 @@ static void cf_ngtcp2_proxy_stream_close(struct Curl_cfilter *cf,
     result = proxy_h3_progress_egress_ngtcp2(cf, data, NULL);
     if(result)
       CURL_TRC_CF(data, cf, "[%" PRId64 "] cancel stream -> %d",
-                  stream->id, result);
+                  stream->id, (int)result);
   }
 }
 
@@ -2257,7 +2259,7 @@ static CURLcode cf_h3_proxy_send(struct Curl_cfilter *cf,
     result = h3_proxy_sendbuf_add(data, stream, buf, len, pnwritten);
     CURL_TRC_CF(data, cf, "[%" PRId64 "] cf_send, add to "
                 "sendbuf(len=%zu) -> %d, %zu",
-                stream->id, len, result, *pnwritten);
+                stream->id, len, (int)result, *pnwritten);
     if(result)
       goto out;
     (void)nghttp3_conn_resume_stream(ctx->h3conn, stream->id);
@@ -2274,7 +2276,7 @@ out:
                           check_and_set_expiry_ngtcp2(cf, data, &pktx));
 denied:
   CURL_TRC_CF(data, cf, "[%" PRId64 "] cf_send(len=%zu) -> %d, %zu",
-              stream ? stream->id : -1, len, result, *pnwritten);
+              stream ? stream->id : -1, len, (int)result, *pnwritten);
   CF_DATA_RESTORE(cf, save);
   return result;
 }
@@ -2326,7 +2328,7 @@ static CURLcode cf_h3_proxy_recv(struct Curl_cfilter *cf,
     result = Curl_bufq_cread(&proxy_ctx->inbufq, buf, len, pnread);
     if(result) {
       CURL_TRC_CF(data, cf, "[%" PRId64 "] read inbufq(len=%zu) -> %zu, %d",
-                  stream->id, len, *pnread, result);
+                  stream->id, len, *pnread, (int)result);
       goto out;
     }
   }
@@ -2357,7 +2359,7 @@ out:
                           check_and_set_expiry_ngtcp2(cf, data, &pktx));
 denied:
   CURL_TRC_CF(data, cf, "[%" PRId64 "] cf_recv(len=%zu) -> %d, %zu",
-              stream ? stream->id : -1, len, result, *pnread);
+              stream ? stream->id : -1, len, (int)result, *pnread);
   CF_DATA_RESTORE(cf, save);
   return result;
 }
@@ -2530,7 +2532,7 @@ static bool cf_h3_proxy_is_alive(struct Curl_cfilter *cf,
       goto out;
     }
     result = proxy_h3_progress_ingress_ngtcp2(cf, data, NULL);
-    CURL_TRC_CF(data, cf, "is_alive, progress ingress -> %d", result);
+    CURL_TRC_CF(data, cf, "is_alive, progress ingress -> %d", (int)result);
     alive = result ? FALSE : TRUE;
   }
 
@@ -2971,7 +2973,7 @@ out:
       cf_ngtcp2_proxy_ctx_free(ctx);
     }
   }
-  CURL_TRC_CF(data, cf, "QUIC tls init -> %d", result);
+  CURL_TRC_CF(data, cf, "QUIC tls init -> %d", (int)result);
   return result;
 }
 
@@ -3144,7 +3146,7 @@ out:
     result = check_and_set_expiry_ngtcp2(cf, data, &pktx);
   }
   if(result || *done)
-    CURL_TRC_CF(data, cf, "connect -> %d, done=%d", result, *done);
+    CURL_TRC_CF(data, cf, "connect -> %d, done=%d", (int)result, *done);
   CF_DATA_RESTORE(cf, save);
   return result;
 }
