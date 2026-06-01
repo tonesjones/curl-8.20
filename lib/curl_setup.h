@@ -61,7 +61,7 @@
    detects macOS, but fails to set the macro's old name `TARGET_OS_OSX`, then
    continues to set it to a default value of 0. Other parts of the SDK still
    rely on the old name, and with this inconsistency our builds fail due to
-   missing declarations. It happens when using mainline llvm older than v18.
+   missing declarations. It happens when using mainline llvm v17 or lower.
    Later versions fixed it by predefining these target macros, avoiding the
    faulty dynamic detection. gcc is not affected (for now) because it lacks
    the necessary dynamic detection features, so the SDK falls back to
@@ -77,7 +77,7 @@
 
 #if defined(__MINGW32__) && \
   (!defined(__MINGW64_VERSION_MAJOR) || (__MINGW64_VERSION_MAJOR < 3))
-#error "Building curl requires mingw-w64 3.0 or later"
+#error "Building curl requires mingw-w64 3.0 or greater"
 #endif
 
 /* Visual Studio 2010 is the minimum Visual Studio version we support.
@@ -182,12 +182,12 @@
 
 #ifdef HAVE_LIBZ
 #  ifndef ZLIB_CONST
-#  define ZLIB_CONST  /* Use z_const. Supported by v1.2.5.2 and upper. */
+#  define ZLIB_CONST  /* Use z_const. Supported by v1.2.5.2 or greater. */
 #  endif
 #endif
 
 /*
- * AIX 4.3 and newer needs _THREAD_SAFE defined to build
+ * AIX 4.3 and greater needs _THREAD_SAFE defined to build
  * proper reentrant code. Others may also need it.
  */
 #ifdef NEED_THREAD_SAFE
